@@ -1,265 +1,97 @@
-/**
- * LANDING.JS
- * JavaScript para la landing VSL de AltChat
- */
+/* AltChat · landing.altchat.io
+   - Código de origen en los links de WhatsApp (?origen=ADS → LP-ADS-HERO)
+   - Evento de Meta Pixel "Contact" al tocar cualquier botón de WhatsApp
+   - Botón flotante, reveal de secciones y charlas animadas (igual que la web) */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var waLinks = document.querySelectorAll('a[data-ref]');
 
-// Esperar a que el DOM esté listo
-document.addEventListener('DOMContentLoaded', function() {
-    // console.log('🚀 Landing VSL cargada');
-    
-    // Inicializar funcionalidades
-    initFormToggle();
-    initFormSubmit();
-    initSmoothScroll();
-});
-
-// ===== TOGGLE DEL FORMULARIO =====
-function initFormToggle() {
-    const btnMostrarForm = document.getElementById('mostrar-form');
-    const formularioContainer = document.getElementById('formulario-container');
-    
-    if (!btnMostrarForm || !formularioContainer) return;
-    
-    btnMostrarForm.addEventListener('click', function() {
-        const isHidden = formularioContainer.style.display === 'none';
-        
-        if (isHidden) {
-            // Mostrar formulario
-            formularioContainer.style.display = 'block';
-            btnMostrarForm.textContent = '✕ Cerrar Formulario';
-            
-            // Scroll suave al formulario
-            setTimeout(() => {
-                formularioContainer.scrollIntoView({ 
-                    behavior: 'smooth', 
-                    block: 'nearest' 
-                });
-            }, 100);
-        } else {
-            // Ocultar formulario
-            formularioContainer.style.display = 'none';
-            btnMostrarForm.textContent = '📧 Completar Formulario';
-        }
+  // 1) Origen: por defecto los links dicen LP-IG-*. Si la URL trae ?origen=XXX
+  //    (por ejemplo desde un anuncio: landing.altchat.io/?origen=ADS-RESENAS),
+  //    se reemplaza "IG" por ese valor para saber de dónde vino el lead.
+  var origen = '';
+  try { origen = (new URLSearchParams(location.search).get('origen') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24); } catch (e) {}
+  if (origen) {
+    waLinks.forEach(function (a) {
+      var ref = a.getAttribute('data-ref');
+      var nuevo = ref.replace(/^LP-IG-/, 'LP-' + origen + '-');
+      a.setAttribute('data-ref', nuevo);
+      a.href = a.href.replace(encodeURIComponent(ref), encodeURIComponent(nuevo)).replace(ref, nuevo);
     });
-}
+  }
 
-// ===== ENVÍO DEL FORMULARIO =====
-function initFormSubmit() {
-    const form = document.getElementById('form-demo');
-    
-    if (!form) return;
-    
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        // Validar formulario
-        if (!validarFormulario(form)) {
-            mostrarError('Por favor, completá todos los campos requeridos');
-            return;
-        }
-        
-        // Obtener datos
-        const datos = {
-            nombre: form.nombre.value,
-            email: form.email.value,
-            telefono: form.telefono.value,
-            empresa: form.empresa.value || 'No especificado',
-            origen: 'Landing VSL',
-            fecha: new Date().toISOString()
-        };
-        
-        // console.log('📝 Datos del formulario:', datos);
-        
-        // Deshabilitar botón mientras se envía
-        const btnSubmit = form.querySelector('.btn-submit');
-        const textoOriginal = btnSubmit.textContent;
-        btnSubmit.textContent = '⏳ Enviando...';
-        btnSubmit.disabled = true;
-        
-        // OPCIÓN 1: Enviar a tu backend
-        // Descomentá esto cuando tengas tu endpoint configurado
-        /*
-        fetch('https://tu-backend.com/api/leads', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(datos)
-        })
-        .then(response => response.json())
-        .then(data => {
-            console.log('✅ Enviado exitosamente:', data);
-            mostrarExito();
-        })
-        .catch(error => {
-            console.error('❌ Error:', error);
-            mostrarError('Hubo un error. Por favor, intentá por WhatsApp.');
-            btnSubmit.textContent = textoOriginal;
-            btnSubmit.disabled = false;
-        });
-        */
-        
-        // OPCIÓN 2: Redirigir a WhatsApp con los datos (TEMPORALMENTE)
-        const mensaje = crearMensajeWhatsApp(datos);
-        const whatsappURL = `https://api.whatsapp.com/send?phone=5491155670295&text=${encodeURIComponent(mensaje)}`;
-        
-        // Mostrar éxito y abrir WhatsApp
-        setTimeout(() => {
-            mostrarExito();
-            
-            // Abrir WhatsApp después de 1 segundo
-            setTimeout(() => {
-                window.open(whatsappURL, '_blank');
-            }, 1000);
-        }, 500);
+  // 2) Pixel: Contact con el código del botón
+  waLinks.forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.fbq) fbq('track', 'Contact', { content_name: a.getAttribute('data-ref'), content_category: 'whatsapp' });
     });
-}
+  });
 
-// Validar formulario
-function validarFormulario(form) {
-    let isValid = true;
-    
-    // Validar campos requeridos
-    const camposRequeridos = form.querySelectorAll('[required]');
-    camposRequeridos.forEach(campo => {
-        if (!campo.value.trim()) {
-            isValid = false;
-            campo.style.borderColor = '#ff5555';
-        } else {
-            campo.style.borderColor = '';
-        }
-    });
-    
-    // Validar email
-    const emailField = form.querySelector('input[type="email"]');
-    if (emailField && !validarEmail(emailField.value)) {
-        isValid = false;
-        emailField.style.borderColor = '#ff5555';
+  // 3) Botón flotante: aparece cuando el botón del hero ya no se ve
+  var flot = document.querySelector('.wa-float');
+  var heroBtn = document.querySelector('.hero .btn-primary');
+  if (flot && heroBtn && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) {
+      flot.classList.toggle('on', !en[0].isIntersecting && en[0].boundingClientRect.top < 0);
+    }).observe(heroBtn);
+  } else if (flot) { flot.classList.add('on'); }
+
+  // 4) Reveal de secciones
+  var rvs = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window) || reduce) {
+    rvs.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    rvs.forEach(function (el) { io.observe(el); });
+  }
+
+  // 5) Charlas: aparecen mensaje por mensaje, con "escribiendo" antes de cada respuesta
+  function play(chat, done) {
+    var msgs = chat.querySelectorAll('.msg');
+    var typing = chat.querySelector('.typing');
+    // Con movimiento reducido se muestra todo y no se rota solo (antes recursaba sin fin).
+    if (reduce) { msgs.forEach(function (m) { m.classList.add('shown'); }); return; }
+    msgs.forEach(function (m) { m.classList.remove('shown'); });
+    var i = 0;
+    function next() {
+      if (i >= msgs.length) { if (typing) typing.classList.remove('on'); if (done) setTimeout(done, 3800); return; }
+      var m = msgs[i];
+      var fromBiz = m.classList.contains('in');
+      if (fromBiz && typing && i > 0 && !msgs[i - 1].classList.contains('in')) {
+        m.parentNode.insertBefore(typing, m);
+        typing.classList.add('on');
+        setTimeout(function () { typing.classList.remove('on'); m.classList.add('shown'); i++; setTimeout(next, 650); }, 900);
+      } else {
+        m.classList.add('shown'); i++; setTimeout(next, 750);
+      }
     }
-    
-    return isValid;
-}
+    next();
+  }
 
-// Validar formato de email
-function validarEmail(email) {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
-}
+  document.querySelectorAll('[data-chat-player]').forEach(function (phone) {
+    var threads = phone.querySelectorAll('.thread');
+    var tabs = phone.parentNode.querySelectorAll('.thread-tabs button');
+    var current = 0, started = false, token = 0;
 
-// Crear mensaje para WhatsApp
-function crearMensajeWhatsApp(datos) {
-    return `Hola! Vi la landing de AltChat y quiero una demo 🚀
-
-📝 Mis datos:
-• Nombre: ${datos.nombre}
-• Email: ${datos.email}
-• WhatsApp: ${datos.telefono}
-• Empresa: ${datos.empresa}
-
-¡Espero tu contacto!`;
-}
-
-// Mostrar mensaje de éxito
-function mostrarExito() {
-    const form = document.getElementById('form-demo');
-    const mensajeExito = document.getElementById('mensaje-exito');
-    
-    if (form && mensajeExito) {
-        form.style.display = 'none';
-        mensajeExito.style.display = 'block';
-        
-        // Scroll al mensaje
-        mensajeExito.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'center' 
-        });
+    function show(idx) {
+      token++;
+      var my = token;
+      current = idx;
+      threads.forEach(function (t, k) { t.hidden = k !== idx; });
+      tabs.forEach(function (b, k) { b.setAttribute('aria-selected', k === idx ? 'true' : 'false'); });
+      play(threads[idx].querySelector('.chat'), function () {
+        if (my !== token || threads.length < 2) return;
+        show((current + 1) % threads.length);
+      });
     }
-}
+    tabs.forEach(function (b, k) { b.addEventListener('click', function () { show(k); }); });
 
-// Mostrar mensaje de error
-function mostrarError(mensaje) {
-    alert(mensaje);
-    // Si querés algo más bonito, podés crear una notificación personalizada
-}
-
-// ===== SMOOTH SCROLL =====
-function initSmoothScroll() {
-    // Scroll suave para enlaces internos
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            
-            const targetId = this.getAttribute('href');
-            const target = document.querySelector(targetId);
-            
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
-}
-
-// ===== TRACKING (OPCIONAL) =====
-// Si tenés Google Analytics configurado:
-function trackEvent(eventName, eventData = {}) {
-    if (typeof gtag !== 'undefined') {
-        gtag('event', eventName, eventData);
-        // console.log('📊 Tracking:', eventName, eventData);
-    }
-}
-
-// Trackear clicks en CTAs
-document.addEventListener('click', function(e) {
-    // Click en WhatsApp
-    if (e.target.classList.contains('btn-whatsapp')) {
-        trackEvent('whatsapp_click', {
-            event_category: 'CTA',
-            event_label: 'WhatsApp Button'
-        });
-    }
-    
-    // Click en formulario
-    if (e.target.id === 'mostrar-form') {
-        trackEvent('form_opened', {
-            event_category: 'Form',
-            event_label: 'Form Toggle'
-        });
-    }
-});
-
-// Trackear envío de formulario
-if (document.getElementById('form-demo')) {
-    document.getElementById('form-demo').addEventListener('submit', function() {
-        trackEvent('form_submit', {
-            event_category: 'Lead',
-            event_label: 'Demo Request'
-        });
-    });
-}
-
-// ===== EXIT INTENT (OPCIONAL) =====
-// Detectar cuando el usuario intenta salir de la página
-let exitIntentShown = false;
-
-document.addEventListener('mouseleave', function(e) {
-    // Si el cursor sale por arriba y no se mostró antes
-    if (e.clientY < 0 && !exitIntentShown) {
-        exitIntentShown = true;
-        
-        // Scroll al CTA
-        const ctaSection = document.querySelector('.cta-section');
-        if (ctaSection) {
-            ctaSection.scrollIntoView({ behavior: 'smooth' });
-        }
-        
-        trackEvent('exit_intent');
-    }
-});
-
-// ===== UTILITIES =====
-// console.log('✅ Landing JS cargado correctamente');
-
-
+    if (!('IntersectionObserver' in window)) { show(0); return; }
+    var o = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting && !started) { started = true; show(0); o.disconnect(); }
+    }, { threshold: 0.3 });
+    o.observe(phone);
+  });
+})();
