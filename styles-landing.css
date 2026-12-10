@@ -417,3 +417,12 @@ a.card:hover, .card.hover:hover { transform: translateY(-4px); border-color: var
   .phone .chat { font-size: 14px; }
   .site-header .wrap { height: 58px; }
 }
+
+/* v2: Para quién (perfiles con su CTA) */
+.perfil { display: flex; flex-direction: column; }
+.perfil h3 { font-size: 21px; margin-bottom: 16px; }
+.perfil .checks { margin-bottom: 24px; gap: 10px; flex: 1; }
+.perfil .checks li { font-size: 15px; }
+.perfil .btn { align-self: flex-start; }
+@media (max-width: 1000px) { .perfiles.grid-3 { grid-template-columns: 1fr; max-width: 640px; margin: 0 auto; } }
+@media (max-width: 640px) { .perfil h3 { font-size: 19px; } .perfil .btn { align-self: stretch; } }
