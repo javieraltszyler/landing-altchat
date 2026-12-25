@@ -168,3 +168,39 @@
     }, { threshold: 0.4 }).observe(b);
   });
 })();
+
+/* Medición de recorrido (Alt Data, 12/2026): GA4 "vio_seccion" (cada <section id> al llegar a media pantalla,
+   una vez por visita) y "toco_boton" (botones y links a WhatsApp; boton = data-ref, data-boton o el texto).
+   También los manda a Clarity como eventos para filtrar mapas de calor y grabaciones. */
+(function () {
+  var SITIO = 'landing';
+  function ev(nombre, p) {
+    p.sitio = SITIO;
+    p.pagina = location.pathname;
+    if (typeof window.gtag === 'function') window.gtag('event', nombre, p);
+    if (typeof window.clarity === 'function') window.clarity('event', nombre + ':' + (p.seccion || p.boton));
+  }
+  if ('IntersectionObserver' in window) {
+    var vistas = {};
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var id = e.target.id;
+        io.unobserve(e.target);
+        if (vistas[id]) return;
+        vistas[id] = 1;
+        ev('vio_seccion', { seccion: id });
+      });
+    }, { rootMargin: '0px 0px -50% 0px', threshold: 0 });
+    document.querySelectorAll('section[id]').forEach(function (s) { io.observe(s); });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a, button');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    var wa = /wa\.me\//.test(href);
+    if (!wa && !a.hasAttribute('data-boton') && !/\bbtn\b/.test(a.className || '')) return;
+    var nombre = a.getAttribute('data-ref') || a.getAttribute('data-boton') || (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    ev('toco_boton', { boton: nombre || '(sin texto)', destino: wa ? 'whatsapp' : href.slice(0, 80) });
+  }, true);
+})();
