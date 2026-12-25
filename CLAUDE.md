@@ -92,3 +92,6 @@ Pixel `1233574771432345` en el `<head>` — **no removerlo** (lo usan las campa�
 - Al cambiar CSS/JS, subir el `?v=` en `index.html` (cache de Cloudflare).
 - Preview local: `python3 -m http.server 8799` en la raíz.
 - Commit/push a `main` solo con el OK de Javier (publica solo).
+
+## Microsoft Clarity (25/12/2026)
+Mapas de calor y grabaciones: proyecto "Altchat" (id zyrm2pg8ui), el mismo de www.altchat.io. Se distingue con la etiqueta `sitio=landing` (en la web `sitio=web`). No removerlo.
