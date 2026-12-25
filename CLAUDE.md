@@ -2,9 +2,44 @@
 
 Landing de conversión para la gente que llega desde el Instagram de AltChat (@altchat.io) y desde anuncios de Meta. Un solo objetivo: que le escriban por WhatsApp a Sofía. No es la web institucional (esa es [`WebAltChat-Frontend`](../WebAltChat-Frontend/) → www.altchat.io), pero **se ve igual que ella**.
 
-Se sirve en https://landing.altchat.io (Cloudflare Pages, deploy desde `main`). Rediseño completo del 10/12/2026 (rama `nueva-landing`), con estas decisiones de Javier, que reemplazan a las anteriores:
+Se sirve en https://landing.altchat.io (Cloudflare Pages, deploy desde `main`). Versión actual: **v3 del 25/12/2026** (rama `landing-v3`). Abajo quedan las decisiones de la v2 (10/12/2026) como historia: donde choquen, manda la v3.
 
-## Decisiones (Javier, 10/12/2026)
+## Decisiones v3 (Javier, 25/12/2026) — reemplazan a las anteriores donde choquen
+
+Rama `landing-v3`. Pedido: "más espíritu de landing para cuando entren de Instagram. Un CTA muy claro de hablar [...] o de contame tu historia. Y arriba testimonios."
+
+1. **Landing corta y mobile-first** para tráfico de Instagram: 7 bloques (antes ~13). Objetivo único: tocar el botón y escribirle a Sofía.
+2. **Posicionamiento nuevo** (el mismo del rediseño de la web, rama `rediseno-historias`): "Escuchamos tu historia. Te armamos la tecnología." AltChat es un estudio que escucha cómo trabaja cada negocio y arma la tecnología a medida: chat de WhatsApp con IA que no parece bot, CRM, sistemas conectados, sitios web y landings. Analogía del restaurante: mozo = chat, libreta = CRM, cocina = sistemas conectados, vidriera = sitio web.
+3. **CTA**: "Contale tu historia a Sofía". Debajo se explica qué pasa: se abre WhatsApp, Sofía hace 2 o 3 preguntas (qué negocio tenés, qué te gustaría resolver) y propone el siguiente paso. Sin formularios. Cierre con la barra que escribe sola "Te cuento la historia de mi negocio".
+4. **Testimonios reales, grandes y arriba** (sección propia después del hero). Solo frases textuales de `WebAltChat-rediseno/_generador/testimonios.md`, **con nombre de pila + cargo + organización, sin apellido** ("en la mayoría de las empresas los inventan, nosotros estamos contando la verdad"). Línea visible: "Frases reales, textuales, de entrevistas con nuestros clientes". Dato: 91 % de 85 pacientes de ANAAR (buena o excelente). La frase de tiempo real es "En 15 o 20 días estaba funcionando" (Cristian, OSDIC y FOSDIC), también en el hero. Nunca reescribir ni inventar frases.
+5. **Logos monocromos** blancos sobre el fondo oscuro, sin tarjeta blanca (`images/clientes-mono/`, generados con PIL desde la transparencia de cada PNG; ANAAR como SVG solo con la A). Natacha Seara va como wordmark en texto. John's Barber (no "Jhon's"). Gran Cooperativa, en producción.
+6. **Sin ofertas inventadas**: nada de cupos, bonus, urgencia ni plazos que AltChat no ofrezca. La única garantía es la de propiedad total (punto 8).
+7. Estética y micro-movimientos copiados (no enlazados) del rediseño de la web: Hanken Grotesk, acento `#00a8e8`, aparición escalonada, fondo de nodos en el cierre, charla animada, barra que escribe sola. Todo se apaga con `prefers-reduced-motion`.
+
+8. **Garantía de propiedad total (decisión de Javier, 25/12/2026)**: "Lo que armamos es tuyo. Siempre." Es la reversión de riesgo de la landing y vale para **todos** los clientes (en la web institucional el código fuente se mencionaba solo para obras sociales, mutuales y cooperativas; para la landing Javier lo hace garantía general). Contenido: te entregamos todo el código fuente, los manuales y la documentación; sin ataduras ni contrato (si mañana querés seguir con otro equipo o modificarlo vos, podés); la plata queda en un producto tuyo, no en una licencia que se pierde si dejás de pagar; nos elegís para evolucionarlo y mantenerlo solo si querés. Se contrapone con el miedo real (quedar rehén de un proveedor, suscripción eterna, perder todo si te vas). Sello SVG igual al de la web (anillo que gira, se estampa y el tilde se dibuja). No agregar otras garantías, cupos ni bonus sin decisión de Javier.
+9. **Emoción y recorrido narrativo** (Javier: "mucha emocionalidad, así se hacen las compras"): dolor (un día del negocio: 08:00 orgullo, 13:00 el teléfono que no para con burbujas que llegan, 23:00 la planilla y el domingo contestando mensajes) → giro ("Vos volvés a lo tuyo") → prueba → garantía → CTA. Imágenes: frames del video aprobado `Produccion audiovisual/historias-cine/nutri/nutricionista-cine-v2.mp4` (estilo luz de cine), recortados sin subtítulos, en `images/historia/*.webp` (~25 KB c/u, lazy), con la leyenda "Ilustraciones de ejemplo".
+10. **AltChat es una consultoría de todo el negocio, no un vendedor de bots** (Javier, 25/12/2026): eyebrow del hero "Consultoría de tecnología para todo tu negocio" y "No vendemos bots" en Qué armamos.
+
+### Códigos por botón (v3)
+
+Texto prellenado: `Hola Sofía! Vengo de la landing de AltChat (<CÓDIGO>). Te cuento mi historia:`
+
+| Código | Dónde está |
+|---|---|
+| `LP-IG-HEADER` | botón del header (fijo arriba) |
+| `LP-IG-HERO` | botón principal del hero |
+| `LP-IG-TESTIMONIOS` | debajo de los testimonios ("Contale la tuya a Sofía") |
+| `LP-IG-ARMAMOS` | caja de "Qué armamos" (restaurante) |
+| `LP-IG-GARANTIA` | debajo de la garantía "Lo que armamos es tuyo. Siempre." |
+| `LP-IG-PASOS` | debajo de "Cómo sigue" |
+| `LP-IG-FINAL` | barra de mensaje del cierre |
+| `LP-IG-FLOTANTE` | botón verde flotante (aparece al pasar el hero) |
+
+Retirados en v3: `LP-IG-PYME`, `LP-IG-PROF`, `LP-IG-EMPRESAS`, `LP-IG-RESENAS`, `LP-IG-ORG`, `LP-IG-RUBROS`. El `?origen=XXX` sigue igual (reemplaza `IG` en todos los códigos).
+
+Secciones (v3): header · hero (CTA + qué pasa al tocar + frase de tiempo real; en compu, charla de ejemplo con Sofía al costado) · testimonios (destacado grande + tarjetas, carrusel en el celu, 91 %) · franja de logos monocromos · un día cualquiera (dolor + giro, con frames del video) · qué armamos (restaurante, 4 piezas) · garantía (sello) · cómo sigue (3 pasos + Javier/Boti; en el celu, acá va la charla de ejemplo) · preguntas frecuentes (5) · cierre con barra · footer.
+
+## Decisiones v2 (Javier, 10/12/2026)
 
 1. **Sin video de Javier.** Se sacó el iframe de YouTube (`0VcSnh5O7Hg`). La demo son charlas de ejemplo en HTML/CSS (`.phone`).
 2. **CTA único: WhatsApp a Sofía**, la asistente virtual de AltChat: `5492616207141`. **Ya no se usa el 5491155670295** en esta landing.
@@ -37,15 +72,15 @@ Se sirve en https://landing.altchat.io (Cloudflare Pages, deploy desde `main`). 
 - Público muy variado: comercios y pymes, profesionales (salud y servicios) y empresas, obras sociales, mutuales y cooperativas. Titular amplio; profesional y claro (que no queme ante una obra social) pero cercano para un comercio.
 - Español rioplatense, voseo, sin emojis, signos de pregunta solo de cierre.
 - **Sin precios** en la landing.
-- Datos y clientes: solo los de `/trabajo/marca-alt/08-hechos/hechos-verificados.md` y la lista aprobada por Javier (05/12/2026): OSDIC, FOSDIC, ANAAR, Gran Cooperativa, Dra. Natacha Seara, Jhon's Barber. **No nombrar Techsur.** COAR es ex cliente: no va acá.
+- Datos y clientes: solo los de `/trabajo/marca-alt/08-hechos/hechos-verificados.md` y la lista aprobada por Javier (05/12/2026): OSDIC, FOSDIC, ANAAR, Gran Cooperativa (en producción), Dra. Natacha Seara, John's Barber. **No nombrar Techsur.** COAR es ex cliente: no va acá.
 - Boti: lo **dirigió Javier** (GCBA, 2022-2023). Nunca "AltChat hizo Boti".
 - Toda charla inventada lleva la leyenda "Charla de ejemplo".
 
 ## Estructura
 
-`index.html` (una página), `styles-landing.css`, `landing.js` (códigos de origen, Pixel, botón flotante, reveal y charlas animadas), `faqs.js` (preguntas como `<details>`, deja una abierta a la vez), `fonts/`, `images/` (isotipo, favicon, foto de Javier, logos de clientes y og-image, copiados de la web).
+`index.html` (una página), `styles-landing.css`, `landing.js` (códigos de origen, Pixel, botón flotante, reveal y charlas animadas), `faqs.js` (preguntas como `<details>`, deja una abierta a la vez), `fonts/`, `images/` (isotipo, logo horizontal blanco, favicon, foto de Javier, logos de clientes y og-image, copiados de la web; `images/clientes-mono/` = logos monocromos de la v3).
 
-Secciones (v2): header · hero (charlas rotando: ferretería, obra social, barbería) · franja "Confiaron en nosotros" · qué hacemos (6 servicios) · para quién (3 perfiles con CTA propio) · "Nadie quiere hablar con un bot" (menú vs. charla) · ejemplos por rubro (pestañas, arranca por Cooperativa) · automatizaciones (ejemplo reseñas) · para organizaciones (integración, datos, equipos, escala) · cómo trabajamos (3 pasos) · respaldo (Javier/Boti/OSDE) · preguntas frecuentes (10) · CTA final · footer.
+Secciones (v2, reemplazadas por la v3): header · hero (charlas rotando: ferretería, obra social, barbería) · franja "Confiaron en nosotros" · qué hacemos (6 servicios) · para quién (3 perfiles con CTA propio) · "Nadie quiere hablar con un bot" (menú vs. charla) · ejemplos por rubro (pestañas, arranca por Cooperativa) · automatizaciones (ejemplo reseñas) · para organizaciones (integración, datos, equipos, escala) · cómo trabajamos (3 pasos) · respaldo (Javier/Boti/OSDE) · preguntas frecuentes (10) · CTA final · footer.
 
 ## Meta Pixel
 
