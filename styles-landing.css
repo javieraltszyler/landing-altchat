@@ -541,3 +541,14 @@ html:not(.js) .sello-check { stroke-dashoffset: 0; }
 .founder-mini p { margin: 0; font-size: 15px; color: var(--ink-muted); line-height: 1.5; }
 .founder-mini strong { color: var(--ink); }
 @media (max-width: 640px) { .founder-mini { align-items: flex-start; } .founder-mini img { width: 52px; height: 52px; } .founder-mini p { font-size: 14px; } }
+
+/* ---------- Sofía al lado del botón de WhatsApp (propuesta 26/12/2026, variante A) ---------- */
+.sofia { display: inline-flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; color: var(--ink-lead); text-decoration: none; background: rgba(10, 15, 26, 0.78); border: 1px solid rgba(98, 197, 226, 0.28); transition: border-color 0.25s var(--ease), background-color 0.25s; }
+.sofia:hover { border-color: var(--accent); background: rgba(14, 23, 37, 0.95); }
+.sofia img { flex: none; border-radius: 50%; object-fit: cover; }
+.sofia b { color: var(--ink); font-weight: 700; }
+.sofia { padding: 4px 16px 4px 4px; border-radius: 999px; font: 500 14px/1.3 var(--font); }
+.sofia img { width: 40px; height: 40px; }
+@media (max-width: 400px) { .sofia { font-size: 13px; gap: 9px; padding-right: 12px; } }
+.hero .btn-row + .sofia { margin-top: 14px; }
+@media (max-width: 640px) { .hero .btn-row + .sofia { margin-top: 12px; } .hero .sofia + .hero-pasos { margin-top: 16px; } }
