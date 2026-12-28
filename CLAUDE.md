@@ -6,7 +6,7 @@ Se sirve en https://landing.altchat.io (Cloudflare Pages, deploy desde `main`). 
 
 ## v5 · Método CRECE (borrador 27/12/2026, sin publicar): manda sobre la v3 donde choquen
 
-Pedido de Javier: la v4 (nunca publicada) "omite consultoría". La página se ordena por el Método CRECE, de AltChat: Captar, Responder, Estructurar, Cuidar, Evaluar, un círculo con la consultoría en el centro. Se entra por una etapa o se pide el sistema completo. Definición: /trabajo/metodo-crece/METODO.md.
+Pedido de Javier: la v4 (nunca publicada) "omite consultoría". La página se ordena por el Método CRECE, de Alt: Captar, Responder, Estructurar, Cuidar, Evaluar, un círculo con la consultoría en el centro. Se entra por una etapa o se pide el sistema completo. Definición: /trabajo/metodo-crece/METODO.md.
 
 - Cinco bloques (id): hero con el círculo (`inicio`), las etapas (`metodo`), prueba (`testimonios`), lo que armamos es tuyo + Javier (`garantia`), tres preguntas y barra (`hablemos`).
 - Las etapas vienen abiertas en el HTML; `landing.js` deja una por vez. `#etapa-cuidar` en la URL abre esa etapa.
