@@ -23,6 +23,15 @@ Mismos textos, links, códigos y eventos que la v5. Lo que cambia es cómo se ve
 - Las columnas de Evaluar miden 7 px por venta (`--v`): si cambia el número, cambia `--v`.
 - Solo `transform` y `opacity`. Con movimiento reducido o sin JavaScript no hay animaciones y se ve todo.
 
+### v5c · "Revisar mi operación" (28/12/2026, rama `revisar-mi-operacion`, sin publicar)
+
+Plan de acción del 28/12 (/trabajo/redes/estrategia/PLAN-ACCION-2812.md): la landing es el link "Revisar mi operación" de la bio. Misma estructura, etapas, códigos y eventos que la v5b.
+- H1 "Método CRECE: dónde se traba tu negocio"; bajada "Primero revisamos tu operación con vos. Después elegís si necesitás captar, responder, estructurar, cuidar o evaluar."
+- Botón principal "Revisar mi operación". HERO, FLOTANTE y FINAL mandan `... (LP-IG-<BOTÓN>). Quiero revisar mi operación. Se me traba en: ` (el prefijo "Vengo de la landing de AltChat" queda igual porque Sofía lo reconoce así). Los de etapa y COMPLETO no cambian.
+- Firma de Alt: header "Alt", title/og "Alt", pie "Primero entendemos tu negocio. Después armamos lo que falta." y "© 2026 Alt". AltChat queda solo en el dominio y el prefijo del mensaje.
+- Consultoría en el centro del círculo: "Consultoría: primero revisamos tu operación". Sin precios.
+- Boti: "el asistente de WhatsApp del Gobierno..." (ya no "chatbot").
+
 ## Decisiones v3 (Javier, 25/12/2026) — reemplazan a las anteriores donde choquen
 
 Rama `landing-v3`. Pedido: "más espíritu de landing para cuando entren de Instagram. Un CTA muy claro de hablar [...] o de contame tu historia. Y arriba testimonios."
