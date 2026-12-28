@@ -1,9 +1,11 @@
 /* AltChat · landing.altchat.io
    - Código de origen en los links de WhatsApp (?origen=ADS → LP-ADS-HERO)
    - Evento de Meta Pixel "Contact" al tocar cualquier botón de WhatsApp
-   - Botón flotante, reveal de secciones y charla animada con Sofía
+   - Botón flotante, reveal de secciones y las cinco etapas del Método CRECE
+   - v5b: el círculo se dibuja y lo recorre una luz; cada ejemplo se anima al abrir su etapa (CSS,
+     landing.js solo pone las clases .anima, .corre, .pasada, .sigue e .invita)
    - Micro-movimientos copiados del rediseño de la web (WebAltChat-rediseno/assets/js/main.js):
-     cabecera que se asienta, aparición escalonada, fondo de nodos y barra que escribe sola.
+     aparición escalonada, fondo de nodos y barra que escribe sola.
      Todo se apaga con prefers-reduced-motion. */
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,13 +32,22 @@
     });
   });
 
-  // 3) Botón flotante: aparece cuando el botón del hero ya no se ve
+  // 3) Botón flotante: aparece cuando el botón del hero ya no se ve. Se esconde mientras está
+  //    a la vista el método (cada etapa tiene su botón) y al llegar a la barra del cierre,
+  //    así nunca hay dos llamados a la vez en pantalla
   var flot = document.querySelector('.wa-float');
   var heroBtn = document.querySelector('.hero .btn-primary');
   if (flot && heroBtn && 'IntersectionObserver' in window) {
+    var paso = false, enMetodo = false, cierra = false;
+    var barra = document.querySelector('.barra-msg'), etapasBox = document.querySelector('.metodo .wrap');
+    var flotar = function () { flot.classList.toggle('on', paso && !enMetodo && !cierra); };
     new IntersectionObserver(function (en) {
-      flot.classList.toggle('on', !en[0].isIntersecting && en[0].boundingClientRect.top < 0);
+      var e = en[en.length - 1]; paso = !e.isIntersecting && e.boundingClientRect.top < 0; flotar();
     }).observe(heroBtn);
+    if (etapasBox) new IntersectionObserver(function (en) { enMetodo = en[en.length - 1].isIntersecting; flotar(); }).observe(etapasBox);
+    if (barra) new IntersectionObserver(function (en) {
+      var e = en[en.length - 1]; cierra = e.isIntersecting || e.boundingClientRect.top < 0; flotar();
+    }).observe(barra);
   } else if (flot) { flot.classList.add('on'); }
 
   // 4) Reveal de secciones
@@ -50,60 +61,145 @@
     rvs.forEach(function (el) { io.observe(el); });
   }
 
-  // 5) Charlas: aparecen mensaje por mensaje, con "escribiendo" antes de cada respuesta
-  function play(chat, done) {
-    var msgs = chat.querySelectorAll('.msg');
-    var typing = chat.querySelector('.typing');
-    // Con movimiento reducido se muestra todo y no se rota solo (antes recursaba sin fin).
-    if (reduce) { msgs.forEach(function (m) { m.classList.add('shown'); }); return; }
-    msgs.forEach(function (m) { m.classList.remove('shown'); });
-    var i = 0;
-    function next() {
-      if (i >= msgs.length) { if (typing) typing.classList.remove('on'); if (done) setTimeout(done, 3800); return; }
-      var m = msgs[i];
-      var fromBiz = m.classList.contains('in');
-      if (fromBiz && typing && i > 0 && !msgs[i - 1].classList.contains('in')) {
-        m.parentNode.insertBefore(typing, m);
-        typing.classList.add('on');
-        setTimeout(function () { typing.classList.remove('on'); m.classList.add('shown'); i++; setTimeout(next, 650); }, 900);
-      } else {
-        m.classList.add('shown'); i++; setTimeout(next, 750);
-      }
+  // 5) Método CRECE: una etapa abierta por vez (en el HTML vienen las cinco abiertas).
+  //    Se abren desde la lista o tocando una letra del círculo de arriba.
+  var etapas = Array.prototype.slice.call(document.querySelectorAll('.etapa'));
+  var ancho = window.matchMedia('(min-width: 901px)');
+  var mueve = !reduce && 'IntersectionObserver' in window && !!Element.prototype.animate;
+  var SUAVE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+  function deEtapa(id) { return etapas.filter(function (e) { return e.getAttribute('data-etapa') === id; })[0]; }
+
+  // El texto de la búsqueda, letra por letra (el lector de pantalla lo recibe entero)
+  if (mueve) document.querySelectorAll('[data-tipea]').forEach(function (p) {
+    var t = p.textContent, v = document.createElement('span');
+    v.setAttribute('aria-hidden', 'true');
+    t.split('').forEach(function (l, i) { var s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--n', i); s.textContent = l; v.appendChild(s); });
+    p.textContent = ''; p.appendChild(v);
+    var o = document.createElement('span'); o.className = 'solo-lector'; o.textContent = t; p.appendChild(o);
+  });
+
+  // El ejemplo se anima una vez por apertura, recién cuando se ve, y se pausa si sale de la pantalla
+  var mira = mueve && new IntersectionObserver(function (en) {
+    en.forEach(function (x) { x.target.classList.toggle('corre', x.isIntersecting); });
+  }, { threshold: 0.35 });
+  function largar(e) {
+    var ej = e.querySelector('.ej');
+    if (ej.classList.contains('anima')) { ej.classList.remove('anima', 'corre'); void ej.offsetWidth; }
+    mira.unobserve(ej);
+    ej.classList.add('anima'); mira.observe(ej);
+  }
+  // Cuando termina, la luz baja por el riel y llama a la etapa que sigue (de Evaluar vuelve a Captar)
+  if (mueve) etapas.forEach(function (e, i) {
+    var ej = e.querySelector('.ej');
+    ej.addEventListener('animationend', function (ev) {
+      if (!ev.target.classList.contains('fin') || !ej.classList.contains('corre')) return;
+      e.classList.add('sigue');
+      var otra = etapas[(i + 1) % etapas.length];
+      otra.classList.add('invita');
+    });
+    e.addEventListener('animationend', function (ev) { if (ev.animationName === 'invita') e.classList.remove('invita'); });
+  });
+
+  // Lo que se corre de lugar al abrir o cerrar, para deslizarlo en vez de que salte
+  var corren = etapas.concat(Array.prototype.slice.call(document.querySelectorAll('.site-header, .hero, .metodo .section-head, .metodo .completo, .metodo ~ section, .site-footer')));
+  var enCurso = [];
+  function abrir(id, desde) {
+    var desliza = mueve && desde === 'lista' && !ancho.matches;
+    var antes, toque;
+    var boton = desde === 'lista' && deEtapa(id || abierta) && deEtapa(id || abierta).querySelector('button');
+    if (boton) toque = boton.getBoundingClientRect().top;
+    if (desliza) {
+      antes = corren.map(function (x) { return x.getBoundingClientRect().top; });
+      enCurso.forEach(function (a) { a.cancel(); }); enCurso = [];
     }
-    next();
+    var paso = true;
+    etapas.forEach(function (e) {
+      var si = e.getAttribute('data-etapa') === id, p = e.querySelector('.panel');
+      if (si) paso = false;
+      e.classList.remove('sigue', 'invita');
+      e.classList.toggle('pasada', !!id && paso);
+      e.querySelector('button').setAttribute('aria-expanded', si ? 'true' : 'false');
+      if (mueve && desde === 'lista' && !si && !p.hidden) {
+        p.classList.add('sale');
+        var f = p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out' });
+        f.onfinish = f.oncancel = function () { p.classList.remove('sale'); };
+      } else p.classList.remove('sale');
+      p.hidden = !si;
+      p.classList.toggle('entra', si && !!desde);
+      if (si && mueve) largar(e);
+    });
+    abierta = id;
+    // La fila tocada no salta si se cerró una de más arriba. Si estaba muy abajo, sube para que se vea
+    // lo que se abrió: el lugar final se fija de una y lo de abajo desliza todo en un solo movimiento
+    if (boton) {
+      if (id && !ancho.matches && (toque < 0 || toque > window.innerHeight * 0.3)) toque = 14;
+      window.scrollBy({ top: boton.getBoundingClientRect().top - toque, behavior: 'instant' });
+    }
+    // Solo lo que se ve: cada bloque que se mueve es una capa más para el celular
+    var despues = desliza && corren.map(function (x) { return x.getBoundingClientRect(); });
+    if (desliza) corren.forEach(function (x, i) {
+      var q = despues[i], t = q.top, d = antes[i] - t;
+      if (Math.abs(d) < 1 || Math.min(t, antes[i]) > window.innerHeight * 1.3 || Math.max(t, antes[i]) + q.height < 0) return;
+      enCurso.push(x.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 520, easing: SUAVE }));
+    });
+  }
+  function avisar(id, desde) {
+    if (typeof window.gtag === 'function') window.gtag('event', 'abrio_etapa', { etapa: id, desde: desde, sitio: 'landing', pagina: location.pathname });
+    if (typeof window.clarity === 'function') window.clarity('event', 'abrio_etapa:' + id);
+  }
+  var abierta = '';
+  if (etapas.length) {
+    abrir(deEtapa(location.hash.replace('#etapa-', '')) ? location.hash.replace('#etapa-', '') : 'captar');
+    etapas.forEach(function (e) {
+      var b = e.querySelector('button'), id = e.getAttribute('data-etapa');
+      b.addEventListener('click', function () {
+        if (b.getAttribute('aria-expanded') === 'true') { if (!ancho.matches) abrir('', 'lista'); return; }
+        abrir(id, 'lista');
+        avisar(id, 'lista');
+      });
+    });
+    document.querySelectorAll('.aro a').forEach(function (a) {
+      a.addEventListener('click', function (ev) {
+        var id = a.getAttribute('data-etapa'), fila = document.getElementById('etapa-' + id);
+        ev.preventDefault();
+        abrir(id, 'circulo');
+        fila.querySelector('button').focus({ preventScroll: true });
+        // En compu la fila no tiene caja propia: se va al principio del método
+        (ancho.matches ? document.getElementById('metodo') : fila).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        avisar(id, 'circulo');
+      });
+    });
+    window.addEventListener('resize', function () {
+      if (ancho.matches && !abierta) abrir('captar');
+    });
   }
 
-  document.querySelectorAll('[data-chat-player]').forEach(function (phone) {
-    var threads = phone.querySelectorAll('.thread');
-    var tabs = phone.parentNode.querySelectorAll('.thread-tabs button');
-    var current = 0, started = false, token = 0;
+  // 5b) El círculo se pausa cuando no se ve
+  var aro = document.querySelector('.aro');
+  if (aro && mueve) new IntersectionObserver(function (en) { aro.classList.toggle('quieto', !en[en.length - 1].isIntersecting); }).observe(aro);
 
-    function show(idx) {
-      token++;
-      var my = token;
-      current = idx;
-      threads.forEach(function (t, k) { t.hidden = k !== idx; });
-      tabs.forEach(function (b, k) { b.setAttribute('aria-selected', k === idx ? 'true' : 'false'); });
-      play(threads[idx].querySelector('.chat'), function () {
-        if (my !== token || threads.length < 2) return;  // una sola charla: queda completa
-        show((current + 1) % threads.length);
+  // 5c) Los testimonios y el dato entran de a uno, y el número cuenta hacia arriba
+  if (mueve) {
+    var ip = new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        if (!x.isIntersecting) return;
+        ip.unobserve(x.target); x.target.classList.add('in');
+        var n = x.target.querySelector('[data-cuenta]'); if (!n) return;
+        var fin = +n.getAttribute('data-cuenta'), t0 = performance.now();
+        (function cuenta(t) {
+          var u = Math.min(1, Math.max(0, (t - t0 - 150) / 1300));
+          n.textContent = Math.round(fin * (1 - Math.pow(1 - u, 3))) + ' %';
+          if (u < 1) requestAnimationFrame(cuenta);
+        })(t0);
       });
-    }
-    tabs.forEach(function (b, k) { b.addEventListener('click', function () { show(k); }); });
-
-    if (!('IntersectionObserver' in window)) { show(0); return; }
-    var o = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting && !started) { started = true; show(0); o.disconnect(); }
     }, { threshold: 0.3 });
-    o.observe(phone);
-  });
-  // 6) Cabecera que se asienta al bajar
-  var hd = document.querySelector('.site-header');
-  if (hd) { var hs = function () { hd.classList.toggle('scrolled', window.scrollY > 12); }; hs(); window.addEventListener('scroll', hs, { passive: true }); }
+    document.querySelectorAll('.prueba > *').forEach(function (x) { ip.observe(x); });
+  }
 
   // 7) Aparición escalonada: cada hijo de .rv-stagger entra un poquito después
   document.querySelectorAll('.rv-stagger').forEach(function (g) {
     Array.prototype.forEach.call(g.children, function (c, i) { c.style.setProperty('--i', i); });
+    if (g.classList.contains('prueba') && mueve) return; // estos los larga 5c
     if (!g.classList.contains('rv') && !g.closest('.rv')) {
       if (reduce || !('IntersectionObserver' in window)) { g.classList.add('in'); return; }
       var og = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { g.classList.add('in'); og.disconnect(); } }, { rootMargin: '0px 0px -8% 0px' });
@@ -149,7 +245,7 @@
   }
   document.querySelectorAll('[data-nodos]').forEach(nodos);
 
-  // 9) Barra de mensaje que escribe sola: "Te cuento la historia de mi negocio" -> se envía -> vuelve a empezar
+  // 9) Barra de mensaje que escribe sola: "Te cuento dónde se me traba" -> se envía -> vuelve a empezar
   document.querySelectorAll('[data-barra]').forEach(function (b) {
     var txt = b.querySelector('.barra-txt'); if (!txt || reduce || !IO) return;
     var frase = txt.getAttribute('data-frase') || txt.textContent, timer = 0, corriendo = false;
@@ -201,6 +297,8 @@
     var wa = /wa\.me\//.test(href);
     if (!wa && !a.hasAttribute('data-boton') && !/\bbtn\b/.test(a.className || '')) return;
     var nombre = a.getAttribute('data-ref') || a.getAttribute('data-boton') || (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    ev('toco_boton', { boton: nombre || '(sin texto)', destino: wa ? 'whatsapp' : href.slice(0, 80) });
+    var datos = { boton: nombre || '(sin texto)', destino: wa ? 'whatsapp' : href.slice(0, 80) };
+    if (a.getAttribute('data-etapa')) datos.etapa = a.getAttribute('data-etapa');
+    ev('toco_boton', datos);
   }, true);
 })();

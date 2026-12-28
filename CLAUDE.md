@@ -4,6 +4,25 @@ Landing de conversión para la gente que llega desde el Instagram de AltChat (@a
 
 Se sirve en https://landing.altchat.io (Cloudflare Pages, deploy desde `main`). Versión actual: **v3 del 25/12/2026** (rama `landing-v3`). Abajo quedan las decisiones de la v2 (10/12/2026) como historia: donde choquen, manda la v3.
 
+## v5 · Método CRECE (borrador 27/12/2026, sin publicar): manda sobre la v3 donde choquen
+
+Pedido de Javier: la v4 (nunca publicada) "omite consultoría". La página se ordena por el Método CRECE, de AltChat: Captar, Responder, Estructurar, Cuidar, Evaluar, un círculo con la consultoría en el centro. Se entra por una etapa o se pide el sistema completo. Definición: /trabajo/metodo-crece/METODO.md.
+
+- Cinco bloques (id): hero con el círculo (`inicio`), las etapas (`metodo`), prueba (`testimonios`), lo que armamos es tuyo + Javier (`garantia`), tres preguntas y barra (`hablemos`).
+- Las etapas vienen abiertas en el HTML; `landing.js` deja una por vez. `#etapa-cuidar` en la URL abre esa etapa.
+- Códigos: `LP-IG-HERO`, `-CAPTAR`, `-RESPONDER`, `-ESTRUCTURAR`, `-CUIDAR`, `-EVALUAR`, `-COMPLETO`, `-FLOTANTE`, `-FINAL`. `?origen=` sigue igual.
+- Mensaje: `Hola Sofía! Vengo de la landing de AltChat (<CÓDIGO>). Se me traba en: `. Los de etapa la nombran; COMPLETO dice "Quiero el sistema completo. Mi negocio es:".
+- Eventos: `vio_seccion`, `toco_boton` (con `etapa` en los seis botones del método) y `abrio_etapa` (`etapa`, `desde`: lista o circulo).
+- No sacar nunca la consultoría de esta página.
+
+### v5b · movimiento (28/12/2026, sin publicar)
+
+Mismos textos, links, códigos y eventos que la v5. Lo que cambia es cómo se ve y cómo se mueve.
+- El círculo es HTML medido en `--u` (712 x 446 unidades, en `.aro`). Dos medias pistas que giran lo dibujan; `.luz` lo recorre en `--giro` (12 s) y `.prende` enciende cada letra con el mismo reloj: si se cambia `--giro` o `--arranca`, se acomoda todo solo.
+- Ejemplos: la animación es CSS. `landing.js` pone `.anima` (primer cuadro, en pausa) al abrir la etapa y `.corre` cuando se ve. El elemento `.fin` es el último: al terminar, la luz baja por el riel (`.sigue`) y llama a la etapa siguiente (`.invita`).
+- Las columnas de Evaluar miden 7 px por venta (`--v`): si cambia el número, cambia `--v`.
+- Solo `transform` y `opacity`. Con movimiento reducido o sin JavaScript no hay animaciones y se ve todo.
+
 ## Decisiones v3 (Javier, 25/12/2026) — reemplazan a las anteriores donde choquen
 
 Rama `landing-v3`. Pedido: "más espíritu de landing para cuando entren de Instagram. Un CTA muy claro de hablar [...] o de contame tu historia. Y arriba testimonios."
